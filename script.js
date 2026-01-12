@@ -1,5 +1,6 @@
 // DOM要素の取得
 const todoInput = document.getElementById('todoInput');
+const assigneeInput = document.getElementById('assigneeInput');
 const addBtn = document.getElementById('addBtn');
 const todoList = document.getElementById('todoList');
 const filterBtns = document.querySelectorAll('.filter-btn');
@@ -25,6 +26,11 @@ function init() {
             addTodo();
         }
     });
+    assigneeInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            addTodo();
+        }
+    });
 
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -39,6 +45,7 @@ function init() {
 // TODOを追加
 function addTodo() {
     const text = todoInput.value.trim();
+    const assignee = assigneeInput.value.trim();
 
     if (text === '') {
         alert('タスクを入力してください');
@@ -48,6 +55,7 @@ function addTodo() {
     const todo = {
         id: Date.now(),
         text: text,
+        assignee: assignee,
         completed: false,
         createdAt: new Date().toISOString()
     };
@@ -56,6 +64,7 @@ function addTodo() {
     saveTodos();
     renderTodos();
     todoInput.value = '';
+    assigneeInput.value = '';
     todoInput.focus();
 }
 
@@ -103,9 +112,20 @@ function renderTodos() {
         checkbox.checked = todo.completed;
         checkbox.addEventListener('change', () => toggleTodo(todo.id));
 
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'todo-content';
+
         const text = document.createElement('span');
         text.className = 'todo-text';
         text.textContent = todo.text;
+        contentDiv.appendChild(text);
+
+        if (todo.assignee) {
+            const assigneeBadge = document.createElement('span');
+            assigneeBadge.className = 'assignee-badge';
+            assigneeBadge.textContent = `担当: ${todo.assignee}`;
+            contentDiv.appendChild(assigneeBadge);
+        }
 
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'delete-btn';
@@ -113,7 +133,7 @@ function renderTodos() {
         deleteBtn.addEventListener('click', () => deleteTodo(todo.id));
 
         li.appendChild(checkbox);
-        li.appendChild(text);
+        li.appendChild(contentDiv);
         li.appendChild(deleteBtn);
 
         todoList.appendChild(li);
